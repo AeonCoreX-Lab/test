@@ -1,0 +1,123 @@
+// ============================================================
+// test -- suite.xh: the test-suite state layer.
+//
+// Logic layer (.xh): a TestSuite is a plain value holding
+// counts and failure messages. Assertions (assert.xh) record
+// into it; nothing here runs user code, catches panics, or
+// hides state in globals -- XPhage has no closures, so a
+// suite you pass explicitly is the honest design, and it
+// composes: several suites can run side by side in one
+// program and report independently.
+// ============================================================
+
+~link "string"
+~link "io"
+~link "os"
+
+// One named suite: running counts, the current case name,
+// and every failure message in order.
+forge TestSuite {
+    name: str
+    current: str
+    passed: int
+    failed: int
+    failures: Vec<str>
+}
+
+// Start a suite. Print the header immediately so a hanging
+// or crashing test still shows which suite was running.
+pulse test_new(name: str) -> TestSuite {
+    atom failures: Vec<str> = spawn Vec<str> { }
+    println("== " + name + " ==")
+    return spawn TestSuite {
+        name: name, current: "", passed: 0, failed: 0,
+        failures: failures
+    }
+}
+
+// Begin a named case within the suite. Subsequent assertion
+// failures are reported under this name.
+pulse test_case(suite: mut_ref TestSuite, name: str) -> void {
+    suite.current = name
+    println("-- " + name)
+}
+
+// Record one outcome. Internal: assertions call this; use
+// test_pass/test_fail for manual outcomes.
+pulse testx_record(suite: mut_ref TestSuite, ok: bool, label: str, detail: str) -> bool {
+    if ok {
+        suite.passed += 1
+        println("ok   - " + label)
+    } else {
+        suite.failed += 1
+        shadow msg = label
+        if suite.current != "" {
+            msg = suite.current + ": " + label
+        }
+        if detail != "" {
+            msg = msg + " (" + detail + ")"
+        }
+        suite.failures.push(msg)
+        println("FAIL - " + msg)
+    }
+    return ok
+}
+
+// Record a passing check unconditionally.
+pulse test_pass(suite: mut_ref TestSuite, label: str) -> bool {
+    return testx_record(suite, true, label, "")
+}
+
+// Record a failing check unconditionally.
+pulse test_fail(suite: mut_ref TestSuite, label: str) -> bool {
+    return testx_record(suite, false, label, "")
+}
+
+pulse test_passed_count(suite: TestSuite) -> int {
+    return suite.passed
+}
+
+pulse test_failed_count(suite: TestSuite) -> int {
+    return suite.failed
+}
+
+// True when at least one check ran and none failed. An
+// empty suite is not a pass -- it usually means the tests
+// never ran.
+pulse test_all_passed(suite: TestSuite) -> bool {
+    return suite.failed == 0 && suite.passed > 0
+}
+
+// The summary block as text (also printed by test_finish).
+pulse test_summary(suite: TestSuite) -> str {
+    shadow out = suite.name + ": " + int_to_str(suite.passed) + " passed, "
+        + int_to_str(suite.failed) + " failed"
+    if suite.failures.len() > 0 {
+        out = out + "\nfailures:"
+        shadow i = 0
+        while i < suite.failures.len() {
+            out = out + "\n  - " + suite.failures.get(i)
+            i += 1
+        }
+    }
+    return out
+}
+
+// Print the summary and return the process exit code a test
+// program should use: 0 when everything passed, 1 otherwise
+// (including an empty suite).
+pulse test_finish(suite: TestSuite) -> int {
+    println(test_summary(suite))
+    if test_all_passed(suite) {
+        println("ALL TESTS PASSED")
+        return 0
+    }
+    println("TESTS FAILED")
+    return 1
+}
+
+// Print the summary and exit the process with test_finish's
+// code. The usual last line of a test program's main.
+pulse test_exit(suite: TestSuite) -> void {
+    os_exit(test_finish(suite))
+}

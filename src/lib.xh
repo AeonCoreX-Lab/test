@@ -1,0 +1,25 @@
+// ============================================================
+// test -- assertions and test suites for XPhage programs.
+//
+// Package entry point (the [lib] path in xpm.toml). The logic
+// is split across the .xh modules in this directory:
+//
+//   suite.xh   TestSuite, test_new/test_case, test_summary,
+//              test_finish/test_exit
+//   assert.xh  the test_assert_* family
+//   lib.xh     this file: package documentation
+//
+// XPM passes every .xh file in src/ to the compiler (this
+// file last), so consumers simply write:
+//
+//   ~link "test"
+//
+// A test program is an ordinary .xp whose main builds a
+// suite, asserts values, and returns test_finish(suite) as
+// its exit code -- so any CI or shell script can gate on it.
+// ============================================================
+
+// The package version, matching VERSION and xpm.toml.
+pulse test_version() -> str {
+    return "0.1.0"
+}

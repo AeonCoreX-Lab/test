@@ -1,0 +1,32 @@
+// A beginner, single-file (.xp) test program: the code
+// under test and its tests in one file. As a project grows,
+// the logic moves into .xh modules and the tests keep
+// calling it the same way -- the suite is just a value.
+//
+// In a consumer project (after `xpm add test`) this file is
+// the whole test program; its exit code gates CI.
+
+~link "test"
+
+// The code under test.
+pulse add(a: int, b: int) -> int {
+    return a + b
+}
+
+pulse clamp(v: int, lo: int, hi: int) -> int {
+    if v < lo { return lo }
+    if v > hi { return hi }
+    return v
+}
+
+pulse main() -> int {
+    shadow s = test_new("calculator")
+    test_case(s, "add")
+    test_assert_eq_int(s, add(2, 3), 5, "2 + 3")
+    test_assert_eq_int(s, add(-1, 1), 0, "-1 + 1")
+    test_case(s, "clamp")
+    test_assert_eq_int(s, clamp(5, 0, 10), 5, "inside range")
+    test_assert_eq_int(s, clamp(-3, 0, 10), 0, "below range")
+    test_assert_eq_int(s, clamp(99, 0, 10), 10, "above range")
+    return test_finish(s)
+}

@@ -1,0 +1,89 @@
+// ============================================================
+// test -- assert.xh: the assertion layer.
+//
+// Every assertion records its outcome into the suite, prints
+// one line, and returns the boolean result, so a test can
+// branch on it (skip dependent checks after a failure, for
+// example). Failures carry the expected and actual values --
+// a bare "assertion failed" helps nobody.
+//
+// There is deliberately no generic test_assert_eq<T>: without
+// a Display bound the failure message could not show the
+// values. Typed assertions keep messages honest.
+// ============================================================
+
+~link "string"
+~link "core"
+
+// The core assertion: cond must be true.
+pulse test_assert(suite: mut_ref TestSuite, cond: bool, label: str) -> bool {
+    return testx_record(suite, cond, label, "")
+}
+
+// cond must be false.
+pulse test_assert_false(suite: mut_ref TestSuite, cond: bool, label: str) -> bool {
+    return testx_record(suite, !cond, label, "expected false, got true")
+}
+
+pulse test_assert_eq_int(suite: mut_ref TestSuite, actual: int, expected: int, label: str) -> bool {
+    return testx_record(suite, actual == expected, label,
+        "expected " + int_to_str(expected) + ", got " + int_to_str(actual))
+}
+
+pulse test_assert_ne_int(suite: mut_ref TestSuite, actual: int, unexpected: int, label: str) -> bool {
+    return testx_record(suite, actual != unexpected, label,
+        "did not expect " + int_to_str(unexpected))
+}
+
+pulse test_assert_eq_str(suite: mut_ref TestSuite, actual: str, expected: str, label: str) -> bool {
+    return testx_record(suite, actual == expected, label,
+        "expected \"" + expected + "\", got \"" + actual + "\"")
+}
+
+pulse test_assert_ne_str(suite: mut_ref TestSuite, actual: str, unexpected: str, label: str) -> bool {
+    return testx_record(suite, actual != unexpected, label,
+        "did not expect \"" + unexpected + "\"")
+}
+
+pulse test_assert_eq_bool(suite: mut_ref TestSuite, actual: bool, expected: bool, label: str) -> bool {
+    return testx_record(suite, actual == expected, label,
+        "expected " + bool_to_str(expected) + ", got " + bool_to_str(actual))
+}
+
+// Float equality within an absolute tolerance. Use this
+// instead of exact equality for computed floats.
+pulse test_assert_near(suite: mut_ref TestSuite, actual: float, expected: float, epsilon: float, label: str) -> bool {
+    atom diff = abs_float(actual - expected)
+    return testx_record(suite, diff <= epsilon, label,
+        "expected " + float_to_str(expected) + " +/- " + float_to_str(epsilon)
+        + ", got " + float_to_str(actual))
+}
+
+// haystack must contain needle.
+pulse test_assert_contains(suite: mut_ref TestSuite, haystack: str, needle: str, label: str) -> bool {
+    return testx_record(suite, str_contains(haystack, needle), label,
+        "\"" + haystack + "\" does not contain \"" + needle + "\"")
+}
+
+// haystack must not contain needle.
+pulse test_assert_not_contains(suite: mut_ref TestSuite, haystack: str, needle: str, label: str) -> bool {
+    return testx_record(suite, !str_contains(haystack, needle), label,
+        "\"" + haystack + "\" unexpectedly contains \"" + needle + "\"")
+}
+
+pulse test_assert_starts_with(suite: mut_ref TestSuite, s: str, prefix: str, label: str) -> bool {
+    return testx_record(suite, str_starts_with(s, prefix), label,
+        "\"" + s + "\" does not start with \"" + prefix + "\"")
+}
+
+pulse test_assert_ends_with(suite: mut_ref TestSuite, s: str, suffix: str, label: str) -> bool {
+    return testx_record(suite, str_ends_with(s, suffix), label,
+        "\"" + s + "\" does not end with \"" + suffix + "\"")
+}
+
+// actual must lie within [lo, hi], inclusive.
+pulse test_assert_between(suite: mut_ref TestSuite, actual: int, lo: int, hi: int, label: str) -> bool {
+    return testx_record(suite, actual >= lo && actual <= hi, label,
+        "expected " + int_to_str(actual) + " within ["
+        + int_to_str(lo) + ", " + int_to_str(hi) + "]")
+}

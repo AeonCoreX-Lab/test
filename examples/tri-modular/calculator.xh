@@ -1,0 +1,11 @@
+// calculator.xh -- LOGIC layer: pure code under test, no I/O.
+// The same-basename sibling calculator.xp0 runs the suite.
+pulse add(a: int, b: int) -> int {
+    return a + b
+}
+
+pulse clamp(v: int, lo: int, hi: int) -> int {
+    if v < lo { return lo }
+    if v > hi { return hi }
+    return v
+}

@@ -1,0 +1,54 @@
+// Value-checked tests for the test package, written with
+// the package itself. A second, deliberately failing suite
+// verifies that failures are recorded with their details;
+// its expected failures do not fail this program.
+
+~link "test"
+~link "string"
+
+pulse main() -> int {
+    shadow s = test_new("test package")
+    test_case(s, "assertions")
+    test_assert(s, 1 + 1 == 2, "assert true")
+    test_assert_false(s, 1 == 2, "assert false")
+    test_assert_eq_int(s, 40 + 2, 42, "eq int")
+    test_assert_ne_int(s, 41, 42, "ne int")
+    test_assert_eq_str(s, str_upper("hi"), "HI", "eq str")
+    test_assert_ne_str(s, "a", "b", "ne str")
+    test_assert_eq_bool(s, true, true, "eq bool")
+    test_assert_near(s, 0.1 + 0.2, 0.3, 0.000001, "near float")
+    test_assert_contains(s, "hello world", "wor", "contains")
+    test_assert_not_contains(s, "hello", "z", "not contains")
+    test_assert_starts_with(s, "hello", "he", "starts with")
+    test_assert_ends_with(s, "hello", "lo", "ends with")
+    test_assert_between(s, 5, 1, 10, "between")
+    test_pass(s, "manual pass")
+
+    test_case(s, "counts")
+    test_assert_eq_int(s, test_passed_count(s), 14, "passed count so far")
+    test_assert_eq_int(s, test_failed_count(s), 0, "failed count so far")
+    test_assert(s, test_all_passed(s), "all passed")
+    test_assert_contains(s, test_summary(s), "passed", "summary mentions passed")
+    test_assert_eq_str(s, test_version(), "0.1.0", "package version")
+
+    // A suite that fails on purpose: failures must be
+    // recorded with expected/actual detail, and finish
+    // must report exit code 1.
+    shadow bad = test_new("deliberate failures (expected)")
+    test_case(bad, "broken")
+    test_assert_eq_int(bad, 1, 2, "one is not two")
+    test_assert_eq_str(bad, "a", "b", "a is not b")
+    test_fail(bad, "manual fail")
+    test_assert_eq_int(s, test_failed_count(bad), 3, "failures recorded")
+    test_assert(s, !test_all_passed(bad), "failing suite not all-passed")
+    test_assert_contains(s, test_summary(bad), "expected 2, got 1", "failure detail in summary")
+    test_assert_contains(s, test_summary(bad), "broken: one is not two", "case name in failure")
+    test_assert_eq_int(s, test_finish(bad), 1, "failing suite finish code")
+
+    // An empty suite must not count as passing.
+    shadow empty = test_new("empty suite (expected)")
+    test_assert(s, !test_all_passed(empty), "empty suite is not a pass")
+    test_assert_eq_int(s, test_finish(empty), 1, "empty suite finish code")
+
+    return test_finish(s)
+}

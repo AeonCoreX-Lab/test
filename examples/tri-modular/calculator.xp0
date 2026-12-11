@@ -1,0 +1,14 @@
+// calculator.xp0 -- EXECUTION layer: build the suite, assert
+// against the logic layer, and let the exit code gate CI.
+// Compile with the logic layer and the package src/*.xh files
+// (XPM passes package files automatically for consumers).
+~link "test"
+
+pulse main() -> int {
+    shadow s = test_new("calculator")
+    test_case(s, "add")
+    test_assert_eq_int(s, add(2, 3), 5, "2 + 3")
+    test_case(s, "clamp")
+    test_assert_eq_int(s, clamp(99, 0, 10), 10, "above range")
+    return test_finish(s)
+}
