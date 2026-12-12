@@ -82,3 +82,7 @@ Each records the outcome, prints `ok   - label` or
 Failure details always show expected and actual values. There is no
 generic `test_assert_eq<T>` by design: without a `Display` bound the
 message could not show the values.
+
+## New in 0.1.1
+
+- `test_assert_gt_int` — see the source comments in `src/lib.xh` for the exact signature and semantics. Requires XPhage 0.1.1.

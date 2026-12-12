@@ -21,5 +21,22 @@
 
 // The package version, matching VERSION and xpm.toml.
 pulse test_version() -> str {
-    return "0.1.0"
+    return "0.1.1"
+}
+
+// Total recorded checks (passed + failed).
+pulse test_total_count(s: TestSuite) -> int {
+    return s.passed + s.failed
+}
+
+// Assert actual > bound, with detail on failure.
+pulse test_assert_gt_int(s: mut_ref TestSuite, actual: int, bound: int, label: str) -> bool {
+    if actual > bound { return test_pass(s, label) }
+    return test_fail(s, label + f": expected > {bound}, got {actual}")
+}
+
+// Assert actual < bound, with detail on failure.
+pulse test_assert_lt_int(s: mut_ref TestSuite, actual: int, bound: int, label: str) -> bool {
+    if actual < bound { return test_pass(s, label) }
+    return test_fail(s, label + f": expected < {bound}, got {actual}")
 }
