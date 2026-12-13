@@ -28,7 +28,7 @@ forge TestSuite {
 // or crashing test still shows which suite was running.
 pulse test_new(name: str) -> TestSuite {
     atom failures: Vec<str> = spawn Vec<str> { }
-    println("== " + name + " ==")
+    beam "== " + name + " =="
     return spawn TestSuite {
         name: name, current: "", passed: 0, failed: 0,
         failures: failures
@@ -39,7 +39,7 @@ pulse test_new(name: str) -> TestSuite {
 // failures are reported under this name.
 pulse test_case(suite: mut_ref TestSuite, name: str) -> void {
     suite.current = name
-    println("-- " + name)
+    beam "-- " + name
 }
 
 // Record one outcome. Internal: assertions call this; use
@@ -47,7 +47,7 @@ pulse test_case(suite: mut_ref TestSuite, name: str) -> void {
 pulse testx_record(suite: mut_ref TestSuite, ok: bool, label: str, detail: str) -> bool {
     if ok {
         suite.passed += 1
-        println("ok   - " + label)
+        beam "ok   - " + label
     } else {
         suite.failed += 1
         shadow msg = label
@@ -58,7 +58,7 @@ pulse testx_record(suite: mut_ref TestSuite, ok: bool, label: str, detail: str) 
             msg = msg + " (" + detail + ")"
         }
         suite.failures.push(msg)
-        println("FAIL - " + msg)
+        beam "FAIL - " + msg
     }
     return ok
 }
@@ -107,12 +107,12 @@ pulse test_summary(suite: TestSuite) -> str {
 // program should use: 0 when everything passed, 1 otherwise
 // (including an empty suite).
 pulse test_finish(suite: TestSuite) -> int {
-    println(test_summary(suite))
+    beam test_summary(suite)
     if test_all_passed(suite) {
-        println("ALL TESTS PASSED")
+        beam "ALL TESTS PASSED"
         return 0
     }
-    println("TESTS FAILED")
+    beam "TESTS FAILED"
     return 1
 }
 
