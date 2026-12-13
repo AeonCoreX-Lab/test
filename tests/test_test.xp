@@ -29,7 +29,7 @@ pulse main() -> int {
     test_assert_eq_int(s, test_failed_count(s), 0, "failed count so far")
     test_assert(s, test_all_passed(s), "all passed")
     test_assert_contains(s, test_summary(s), "passed", "summary mentions passed")
-    test_assert_eq_str(s, test_version(), "0.1.1", "package version")
+    test_assert_eq_str(s, test_version(), "0.1.2", "package version")
 
     // A suite that fails on purpose: failures must be
     // recorded with expected/actual detail, and finish
